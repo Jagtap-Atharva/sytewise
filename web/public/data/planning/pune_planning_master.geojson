@@ -1,0 +1,552 @@
+{
+  "type": "FeatureCollection",
+  "name": "Pune_PMRDA_Planning_Master_2026",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS1_MAHALUNGE",
+        "name": "PMRDA Mahalunge \u2013 Maan TPS-1",
+        "type": "tp_scheme",
+        "authority": "PMRDA",
+        "gazetteDate": "2019-12-02",
+        "areaHa": 250.0,
+        "reconstitutionDeductionPct": 52.0,
+        "baseFsi": 1.25,
+        "legalReference": "MRTP Act 1966 Section 60(1) & 86(1)",
+        "source": "PMRDA Gazetted Scheme Notification No. TPS-1/2019",
+        "status": "Preliminary Sanctioned"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.742,
+              18.592
+            ],
+            [
+              73.748,
+              18.604
+            ],
+            [
+              73.758,
+              18.608
+            ],
+            [
+              73.762,
+              18.601
+            ],
+            [
+              73.76,
+              18.591
+            ],
+            [
+              73.75,
+              18.588
+            ],
+            [
+              73.742,
+              18.592
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS2_MAAN",
+        "name": "PMRDA Maan TPS-2",
+        "type": "tp_scheme",
+        "authority": "PMRDA",
+        "gazetteDate": "2020-09-15",
+        "areaHa": 180.0,
+        "reconstitutionDeductionPct": 50.0,
+        "baseFsi": 1.25,
+        "legalReference": "MRTP Act 1966 Section 60(1)",
+        "source": "PMRDA Draft Scheme Publication No. TPS-2/2020",
+        "status": "Draft Sanctioned"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.725,
+              18.585
+            ],
+            [
+              73.738,
+              18.592
+            ],
+            [
+              73.741,
+              18.582
+            ],
+            [
+              73.732,
+              18.575
+            ],
+            [
+              73.725,
+              18.585
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS3_MUNDHWA",
+        "name": "PMRDA Mundhwa TPS-2",
+        "type": "tp_scheme",
+        "authority": "PMRDA / PMC",
+        "gazetteDate": "2020-02-14",
+        "areaHa": 82.5,
+        "reconstitutionDeductionPct": 50.0,
+        "baseFsi": 1.25,
+        "legalReference": "MRTP Act 1966 Section 60(1)",
+        "source": "PMRDA Draft Scheme Publication",
+        "status": "Draft Scheme"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.918,
+              18.525
+            ],
+            [
+              73.924,
+              18.532
+            ],
+            [
+              73.932,
+              18.531
+            ],
+            [
+              73.93,
+              18.523
+            ],
+            [
+              73.922,
+              18.521
+            ],
+            [
+              73.918,
+              18.525
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS4_MANJARI",
+        "name": "PMRDA Manjari \u2013 Kolwadi TPS",
+        "type": "tp_scheme",
+        "authority": "PMRDA",
+        "gazetteDate": "2021-06-24",
+        "areaHa": 235.0,
+        "reconstitutionDeductionPct": 50.0,
+        "baseFsi": 1.25,
+        "legalReference": "MRTP Act 1966 Section 60(1)",
+        "source": "PMRDA Sec 60(1) Declaration",
+        "status": "Sec 60(1) Declared"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.965,
+              18.512
+            ],
+            [
+              73.98,
+              18.52
+            ],
+            [
+              73.985,
+              18.508
+            ],
+            [
+              73.972,
+              18.501
+            ],
+            [
+              73.965,
+              18.512
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS5_VADGAON_SHERI",
+        "name": "PMRDA Vadgaon Sheri TPS",
+        "type": "tp_scheme",
+        "authority": "PMRDA / PMC",
+        "gazetteDate": "2021-11-10",
+        "areaHa": 95.0,
+        "reconstitutionDeductionPct": 48.0,
+        "baseFsi": 1.25,
+        "legalReference": "MRTP Act 1966 Section 60(1)",
+        "source": "PMRDA TP Scheme Register",
+        "status": "Planning in Progress"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.925,
+              18.548
+            ],
+            [
+              73.938,
+              18.555
+            ],
+            [
+              73.942,
+              18.545
+            ],
+            [
+              73.93,
+              18.54
+            ],
+            [
+              73.925,
+              18.548
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS6_HANDEWADI",
+        "name": "PMRDA Holkarwadi \u2013 Handewadi TPS",
+        "type": "tp_scheme",
+        "authority": "PMRDA",
+        "gazetteDate": "2022-03-18",
+        "areaHa": 140.0,
+        "reconstitutionDeductionPct": 50.0,
+        "baseFsi": 1.25,
+        "legalReference": "MRTP Act 1966 Section 60(1)",
+        "source": "PMRDA Ring Road Corridor TPS Notification",
+        "status": "Draft Prepared"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.91,
+              18.435
+            ],
+            [
+              73.925,
+              18.442
+            ],
+            [
+              73.93,
+              18.43
+            ],
+            [
+              73.918,
+              18.425
+            ],
+            [
+              73.91,
+              18.435
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DP_BANER",
+        "name": "Baner Road 36m DP Widening Corridor",
+        "type": "road_widening",
+        "authority": "PMC Land Acquisition Dept",
+        "sanctionedWidthM": 36.0,
+        "currentWidthM": 24.0,
+        "bufferMeters": 35,
+        "acquisitionSection": "MRTP Section 210",
+        "source": "PMC Development Plan 2007-2027 Reservation Map"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.765,
+            18.552
+          ],
+          [
+            73.776,
+            18.559
+          ],
+          [
+            73.79,
+            18.558
+          ],
+          [
+            73.805,
+            18.558
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DP_WAKAD_HINJAWADI",
+        "name": "Wakad \u2013 Hinjawadi Flyover Arterial 36m Corridor",
+        "type": "road_widening",
+        "authority": "PMRDA / PCMC",
+        "sanctionedWidthM": 36.0,
+        "currentWidthM": 24.0,
+        "bufferMeters": 35,
+        "acquisitionSection": "MRTP Section 210",
+        "source": "PMRDA Master Circulation Plan"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.74,
+            18.591
+          ],
+          [
+            73.755,
+            18.595
+          ],
+          [
+            73.765,
+            18.598
+          ],
+          [
+            73.775,
+            18.601
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DP_KOREGAON_PARK",
+        "name": "North Main Road Koregaon Park 24m Widening",
+        "type": "road_widening",
+        "authority": "PMC Land Acquisition Dept",
+        "sanctionedWidthM": 24.0,
+        "currentWidthM": 18.0,
+        "bufferMeters": 30,
+        "acquisitionSection": "MRTP Section 210",
+        "source": "PMC DP 2007-2027"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.885,
+            18.5365
+          ],
+          [
+            73.894,
+            18.5362
+          ],
+          [
+            73.905,
+            18.537
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DP_NAGAR_ROAD",
+        "name": "Pune \u2013 Nagar Road / Kharadi 45m Arterial Corridor",
+        "type": "road_widening",
+        "authority": "PMC / NHAI",
+        "sanctionedWidthM": 45.0,
+        "currentWidthM": 30.0,
+        "bufferMeters": 40,
+        "acquisitionSection": "MRTP Section 210",
+        "source": "PMC DP 2007-2027 Reservation Map"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.915,
+            18.552
+          ],
+          [
+            73.935,
+            18.551
+          ],
+          [
+            73.955,
+            18.554
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DP_SINHAGAD_ROAD",
+        "name": "Sinhagad Road 30m Widening Corridor",
+        "type": "road_widening",
+        "authority": "PMC Land Acquisition Dept",
+        "sanctionedWidthM": 30.0,
+        "currentWidthM": 18.0,
+        "bufferMeters": 35,
+        "acquisitionSection": "MRTP Section 210",
+        "source": "PMC DP 2007-2027"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.81,
+            18.465
+          ],
+          [
+            73.82,
+            18.475
+          ],
+          [
+            73.835,
+            18.49
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DP_KARVE_ROAD",
+        "name": "Karve Road / Kothrud 30m Corridor",
+        "type": "road_widening",
+        "authority": "PMC Land Acquisition Dept",
+        "sanctionedWidthM": 30.0,
+        "currentWidthM": 24.0,
+        "bufferMeters": 30,
+        "acquisitionSection": "MRTP Section 210",
+        "source": "PMC DP 2007-2027"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.805,
+            18.502
+          ],
+          [
+            73.82,
+            18.508
+          ],
+          [
+            73.838,
+            18.513
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "FLOOD_MULA_MUTHA",
+        "name": "Mula-Mutha River Blue Line (25-year flood)",
+        "type": "flood_line",
+        "authority": "Maharashtra Irrigation Dept (Khadakwasla Division)",
+        "bufferMeters": 60,
+        "restriction": "Prohibitive zone \u2014 No permanent residential construction permitted.",
+        "source": "Irrigation Dept Gazette Demarcation"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.775,
+            18.562
+          ],
+          [
+            73.805,
+            18.555
+          ],
+          [
+            73.83,
+            18.535
+          ],
+          [
+            73.85,
+            18.528
+          ],
+          [
+            73.88,
+            18.532
+          ],
+          [
+            73.91,
+            18.545
+          ],
+          [
+            73.945,
+            18.548
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "FLOOD_PAVANA",
+        "name": "Pavana River Blue Line (PCMC)",
+        "type": "flood_line",
+        "authority": "Maharashtra Irrigation Dept",
+        "bufferMeters": 50,
+        "restriction": "Prohibitive zone \u2014 No construction inside Blue Line.",
+        "source": "PCMC Irrigation Notification"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.75,
+            18.61
+          ],
+          [
+            73.775,
+            18.618
+          ],
+          [
+            73.8,
+            18.625
+          ],
+          [
+            73.825,
+            18.61
+          ],
+          [
+            73.84,
+            18.585
+          ]
+        ]
+      }
+    }
+  ]
+}

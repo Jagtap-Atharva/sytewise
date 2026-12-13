@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+
+# Environment
+.env
+.env.*
+
+# Dependencies & build outputs
+node_modules/
+dist/
+.wrangler/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Pipeline cache & generated outputs
+pipeline/cache/
+pipeline/out/

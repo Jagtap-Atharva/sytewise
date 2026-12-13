@@ -1,0 +1,15 @@
+{
+  "name": "sytewise",
+  "version": "1.0.0",
+  "description": "Sytewise — Land Intelligence, UDCPR 2020 Feasibility & 3D BIM Suite.",
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "dev:web": "npm --prefix web run dev",
+    "dev:bim": "cd services/bim && .venv/bin/uvicorn api:app --host 127.0.0.1 --port 8080",
+    "start:bim": "cd services/bim && .venv/bin/uvicorn api:app --host 127.0.0.1 --port 8080",
+    "build:web": "npm --prefix web run build",
+    "test:web": "npm --prefix web test"
+  },
+  "license": "MIT"
+}

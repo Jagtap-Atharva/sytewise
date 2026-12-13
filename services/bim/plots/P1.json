@@ -1,0 +1,15 @@
+{
+  "plot_id": "P1",
+  "name": "Baner — S.No. 142/3",
+  "locality": "Baner, PMC",
+  "authority": "PMC",
+  "zone": "R2",
+  "area_sqm": 4200,
+  "base_fsi": 1.1,
+  "tp_scheme": null,
+  "tp_deduction_pct": 0,
+  "tdr": 0.3,
+  "building_type": "high",
+  "lat": 18.5590,
+  "lng": 73.7760
+}

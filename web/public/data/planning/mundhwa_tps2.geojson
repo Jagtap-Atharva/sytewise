@@ -1,0 +1,50 @@
+{
+  "type": "FeatureCollection",
+  "name": "PMRDA_Mundhwa_TPS2",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "TPS2",
+        "name": "Mundhwa TPS-2",
+        "authority": "PMRDA / PMC",
+        "gazette_date": "2020-02-14",
+        "area_ha": 82.5,
+        "reconstitution_deduction_pct": 50.0,
+        "base_fsi": 1.25,
+        "source": "PMRDA Draft Scheme Publication"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              73.918,
+              18.525
+            ],
+            [
+              73.924,
+              18.532
+            ],
+            [
+              73.932,
+              18.531
+            ],
+            [
+              73.93,
+              18.523
+            ],
+            [
+              73.922,
+              18.521
+            ],
+            [
+              73.918,
+              18.525
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

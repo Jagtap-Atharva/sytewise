@@ -1,0 +1,9 @@
+# ParcelIQ model service
+ifcopenshell==0.9.0.post1
+numpy>=1.26,<3
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+
+# only needed if you also run the MCP server for Claude Desktop
+mcp>=2.3.0

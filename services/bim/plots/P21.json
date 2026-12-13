@@ -1,0 +1,17 @@
+{
+  "plot_id": "P21",
+  "name": "Balewadi — OP 12 / FP 09",
+  "locality": "Balewadi, PMC",
+  "authority": "PMC",
+  "zone": "R2",
+  "area_sqm": 3000,
+  "base_fsi": 1.1,
+  "tp_scheme": "Balewadi TPS-2",
+  "tp_deduction_pct": 50.0,
+  "tdr": 0.4,
+  "building_type": "high",
+  "road_width_m": 30,
+  "stilt_parking": true,
+  "lat": 18.5742,
+  "lng": 73.7712
+}

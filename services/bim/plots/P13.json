@@ -1,0 +1,15 @@
+{
+  "plot_id": "P13",
+  "name": "Mahalunge — OP 64 / FP 51",
+  "locality": "Mahalunge, PMRDA",
+  "authority": "PMRDA",
+  "zone": "R2",
+  "area_sqm": 5000,
+  "base_fsi": 1.1,
+  "tp_scheme": "Mahalunge – Maan TPS-1",
+  "tp_deduction_pct": 52.0,
+  "tdr": 0,
+  "building_type": "mid",
+  "lat": 18.5960,
+  "lng": 73.7545
+}

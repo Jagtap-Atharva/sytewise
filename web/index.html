@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Sytewise — Land Intelligence &amp; 3D BIM Feasibility Suite</title>
+  <meta name="description" content="Sytewise: UDCPR 2020 Land Intelligence, plot measurement, DP corridor validation, Cost &amp; BOQ modeling, 3D BIM projection and PDF feasibility reports.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="nolog">
+  <div id="map"></div>
+
+  <div id="measure-bar" class="measure-bar" hidden>
+    <div class="measure-bar-hint"><span>📐</span> Click map to trace corners. Click start point to close.</div>
+    <div class="measure-metrics">
+      <span>Area: <b id="m-area">0 sq ft</b></span>
+      <span>Perimeter: <b id="m-peri">0 m</b></span>
+      <span>Points: <b id="m-pts">0</b></span>
+    </div>
+    <div class="measure-actions">
+      <button class="measure-btn-action" id="m-snap" title="Auto-snap parcel boundary &amp; detect road width at map center">⚡ Snap Plot</button>
+      <button class="measure-btn-action" id="m-undo" title="Undo last point">↩ Undo</button>
+      <button class="measure-btn-action" id="m-clear" title="Reset">🔄 Reset</button>
+      <button class="measure-btn-action" id="m-save" title="Save this measured plot">💾 Save</button>
+      <button class="measure-btn-primary" id="m-analyze" disabled>📊 Sytewise Dossier</button>
+      <button class="measure-btn-action" id="m-close" title="Exit">✕</button>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <button id="btn-measure" class="btn-measure" title="Measure plot on map">📐 Measure Plot</button>
+    <button id="btn-ongoing" class="btn-ongoing" title="Toggle verified MahaRERA &amp; OpenStreetMap ongoing construction sites on map">🚧 Ongoing Construction</button>
+    <button id="btn-guide" title="How Sytewise works">Guide</button>
+    <button id="btn-theme" title="Light or dark" aria-label="Switch light or dark"></button>
+    <button id="btn-hide" title="Hide panels for clean map view">Hide panels</button>
+    <button id="btn-mhide" class="mobile-only" title="Show or hide the panel">Hide panel</button>
+  </div>
+
+  <div id="uc-filter-bar" class="uc-filter-bar" hidden>
+    <span class="uc-filter-stat" id="uc-nearby-stat">🚧 Scanning ongoing sites...</span>
+    <div class="uc-filter-pills" id="uc-filter-pills">
+      <button type="button" class="uc-pill on" data-uc="all">All</button>
+      <button type="button" class="uc-pill" data-uc="rera">MahaRERA Only</button>
+      <button type="button" class="uc-pill" data-uc="osm">Live OSM</button>
+      <button type="button" class="uc-pill" data-uc="commercial">Commercial</button>
+      <button type="button" class="uc-pill" data-uc="near27">Poss. 2026–27</button>
+    </div>
+  </div>
+
+  <div class="mtabs" id="mtabs"><button data-t="search" class="on">Land Studio</button><button class="collapse" id="m-collapse" aria-label="Collapse panel">⌄</button></div>
+
+  <aside class="panel left" id="filters">
+    <div class="k"><span id="app-subtitle">Land &amp; Feasibility Suite</span> · <select id="city-pick" aria-label="City"></select></div>
+    <h1 class="ttl" id="app-title">Sytewise</h1>
+
+    <div class="search">
+      <input id="q" type="search" placeholder="Search any Pune location, plot, sector or coordinates..." autocomplete="off" aria-label="Search locations">
+      <kbd>/</kbd>
+      <ol id="q-results" hidden></ol>
+    </div>
+
+    <div id="land-intel-sidebar">
+      <button class="plot-analyze-action" id="sidebar-btn-measure" style="margin-bottom: 12px;">📐 Measure Custom Plot on Map</button>
+
+      <div class="land-sidebar-box" id="saved-plots-sec">
+        <h3 style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Saved Plots (<span id="saved-plots-count">0</span>)</span>
+          <button id="btn-compare-saved-plots" class="btn-compare-plots" hidden title="Compare saved plots side-by-side">⚖️ Compare</button>
+        </h3>
+        <div class="benchmark-parcel-list" id="saved-plots-list">
+          <div style="font-size: 11px; color: var(--muted); padding: 4px 0;">No saved plots yet. Trace a plot and click "Save".</div>
+        </div>
+      </div>
+
+      <div class="land-sidebar-box">
+        <h3>
+          <span>Benchmark Pune Parcels</span>
+          <small style="color: var(--muted); font-weight: normal;">UDCPR 2020</small>
+        </h3>
+        <div class="benchmark-parcel-list" id="benchmark-parcel-list"></div>
+      </div>
+
+      <div class="land-sidebar-box" style="font-size: 11.5px; line-height: 1.5; color: var(--muted);">
+        <strong style="color: var(--text); display: block; margin-bottom: 4px;">⚡ How to Analyze Any Plot:</strong>
+        1. Search any Pune locality (e.g. Kharadi, Baner, Wakad) or coordinates.<br>
+        2. Click <b>"Measure Plot"</b> to trace or <b>"Snap Plot"</b> to auto-trace corners.<br>
+        3. Click <b>"Sytewise Dossier"</b> for the 7-module dossier, 3D BIM &amp; PDF report.
+      </div>
+    </div>
+  </aside>
+
+  <div class="controls">
+    <div class="layers" id="layers">
+      <div class="layer-menu">
+        <button data-mode="night"><i class="sw-night"></i>Night</button>
+        <button data-mode="satellite-light"><i class="sw-sat-light"></i>Light</button>
+        <button data-mode="streets"><i class="sw-streets"></i>Dark map</button>
+        <button data-mode="light"><i class="sw-light"></i>Day map</button>
+        <div class="hl">
+          <label class="sw"><input type="checkbox" id="hl-labels"> Names</label>
+        </div>
+      </div>
+      <button id="layers-btn" class="layers-btn" title="Map style" aria-label="Map style"><svg viewBox="0 0 24 24" width="16" height="16"><path d="m12 3 9 5-9 5-9-5z M3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    </div>
+    <button id="ctl-locate" title="Show my location" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <button id="ctl-home" title="Show the whole city" aria-label="Show the whole city"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    <button id="ctl-tilt" title="Switch between flat and 3D" aria-label="Switch between flat and 3D">2D</button>
+    <div class="zoom">
+      <button id="ctl-in" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="ctl-out" title="Zoom out" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+
+  <div class="modal" id="onboard" hidden>
+    <div class="sheet">
+      <div class="steps" id="ob-steps"></div>
+      <div class="ob-body" id="ob-body"></div>
+      <div class="row-between"><button class="linkbtn" id="ob-skip">Skip</button><span class="row-gap"><button class="ghost" id="ob-back">Back</button><button class="primary" id="ob-next">Next</button></span></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="note" id="note"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

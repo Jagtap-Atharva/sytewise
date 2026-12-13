@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal integration example</title>
+<style>
+  :root{--bg:#f4f6f8;--card:#fff;--line:#dde3e8;--ink:#141d26;--mut:#5a6775;
+        --accent:#1f6f5c;--warn:#b4541f;--bad:#c4584f;color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.55 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+  .grid>*{min-width:0}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);
+    margin:0 0 10px;font-weight:600}
+  label{display:block;font-size:12px;color:var(--mut);margin:9px 0 3px}
+  input,select{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);
+    border-radius:8px;background:#fbfcfd;color:var(--ink)}
+  button{font:inherit;font-weight:600;padding:9px 14px;border-radius:9px;border:1px solid var(--ink);
+    background:var(--ink);color:#fff;cursor:pointer}
+  button.ghost{background:#fbfcfd;color:var(--ink);border-color:var(--line)}
+  button[disabled]{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  td{padding:3px 0;vertical-align:top}
+  td:first-child{color:var(--mut);padding-right:12px;white-space:nowrap}
+  td:last-child{text-align:right;font-weight:500}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;
+    border:1px solid var(--line);color:var(--mut);background:#fbfcfd}
+  .pill.ok{color:var(--accent);border-color:#bfded4;background:#f1f9f6}
+  .pill.bad{color:var(--bad);border-color:#efcfcc;background:#fdf4f3}
+  .note{font-size:12px;color:var(--warn);background:#fdf6f0;border:1px solid #f0ddcc;
+    border-radius:8px;padding:8px 10px;margin-top:9px}
+  #viewer{height:560px;background:#e9edf0;border-radius:12px;display:grid;place-items:center;
+    color:var(--mut);font-size:13px}
+  .status{font-size:12px;color:var(--mut);margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ParcelIQ → model service</h1>
+  <p class="sub">Reference integration. The numbers refresh as you type; the model is
+    generated only when you ask for it. <span id="svc" class="pill">checking service…</span></p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Parcel</h2>
+        <label>Name</label><input id="name" value="Mahalunge — OP 64 / FP 51">
+        <label>Plot area (m²)</label><input id="area" type="number" value="5000" min="100" step="50">
+        <label>TP scheme deduction (%)</label><input id="ded" type="number" value="52" min="0" max="85" step="1">
+        <label>Base FSI (outside a scheme)</label><input id="fsi" type="number" value="1.1" min="0" max="5" step="0.1">
+        <label>TDR loaded</label><input id="tdr" type="number" value="0" min="0" max="1.2" step="0.1">
+        <label>Abutting road width (m)</label><input id="road" type="number" value="12" min="3" max="60" step="1">
+        <label>Typology</label>
+        <select id="type">
+          <option value="walkup">G+3 walk-up</option>
+          <option value="mid" selected>Mid-rise</option>
+          <option value="high">High-rise</option>
+          <option value="podium">Podium + tower</option>
+        </select>
+        <div class="row">
+          <button id="shell" class="ghost">Quick 3D</button>
+          <button id="full">Detailed model</button>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Envelope</h2>
+        <table id="out"><tr><td>…</td><td></td></tr></table>
+        <div id="notes"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Model <span id="verdict"></span></h2>
+        <div id="viewer">Generate a model to see it here.</div>
+        <div class="row">
+          <button id="dl" class="ghost" disabled>Download IFC</button>
+          <span class="status" id="meta"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./parceliq-model.js"></script>
+<script>
+// ---- 1. point it at the service -------------------------------------------
+ParcelIQModel.configure({ baseUrl: "http://127.0.0.1:8099" });
+
+const $ = id => document.getElementById(id);
+const fields = ["name", "area", "ded", "fsi", "tdr", "road", "type"];
+
+function readPlot() {
+  return {
+    name: $("name").value || "Selected parcel",
+    area_sqm: +$("area").value,
+    tp_deduction_pct: +$("ded").value,
+    tp_scheme: +$("ded").value > 0 ? "TP scheme" : null,
+    base_fsi: +$("fsi").value,
+    tdr: +$("tdr").value,
+    road_width_m: +$("road").value,
+    building_type: $("type").value,
+    lat: 18.5960, lng: 73.7545,
+  };
+}
+
+// ---- 2. service availability, stated honestly -----------------------------
+async function checkService() {
+  const ok = await ParcelIQModel.available(true);
+  $("svc").textContent = ok ? "model service connected" : "model service unavailable";
+  $("svc").className = "pill " + (ok ? "ok" : "bad");
+  $("shell").disabled = $("full").disabled = !ok;
+  if (!ok) {
+    $("status").textContent = ParcelIQModel.lastError() || "";
+    $("out").innerHTML = "<tr><td>Offline — the portal's own estimates would show here.</td><td></td></tr>";
+  }
+  return ok;
+}
+
+// ---- 3. live numbers as the user types ------------------------------------
+const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+
+async function refresh() {
+  if (!(await ParcelIQModel.available())) return;
+  let e;
+  try { e = await ParcelIQModel.envelopeDebounced(readPlot(), 220); }
+  catch (err) { $("status").textContent = ParcelIQModel.lastError(); return; }
+  if (!e) return;                       // superseded by a later keystroke
+  window.__envelope = e;
+
+  const m = e.margins_m, sf = e.fsi.shortfall_sqm;
+  $("out").innerHTML =
+    row("Final plot", e.plot.final_plot_sqm.toLocaleString() + " m²") +
+    row("Permissible FSI", e.fsi.permissible) +
+    row("Achieved FSI", e.fsi.achieved) +
+    row("Built-up", Math.round(e.fsi.built_up_achieved_sqm).toLocaleString() + " m²") +
+    row("Front margin", m.front + " m") +
+    row("Rear margin", m.rear + " m") +
+    row("Side margins", m.left + " / " + m.right + " m") +
+    row("Height", e.height.height_m + " m · " + e.height.label) +
+    row("Binding limit", e.height.binding_limit.cap_m + " m") +
+    row("Structure", e.structure.system.split(",")[0]) +
+    row("Plate", e.plate.w + " × " + e.plate.d + " m" + (e.plate.wings > 1 ? " ×" + e.plate.wings : "")) +
+    row("Flats / floor", e.plate.flats_per_floor) +
+    row("Units", e.yield.units) +
+    row("Parking", e.yield.parking_bays + " bays") +
+    row("Ground cover", e.yield.ground_cover_pct + "%");
+
+  let n = "";
+  if (sf > 1) n += `<div class="note">FSI shortfall ${Math.round(sf).toLocaleString()} m² —
+    the height band or the ${e.plate.depth_cap_m} m plate depth cap is binding, not the FSI.</div>`;
+  for (const c of e.compliance_notes) n += `<div class="note">${c}</div>`;
+  $("notes").innerHTML = n;
+}
+
+// ---- 4. generate and show the building ------------------------------------
+async function generate(detail) {
+  $("shell").disabled = $("full").disabled = true;
+  $("status").textContent = detail === "shell"
+    ? "Generating shell model…" : "Generating detailed model — this takes a few seconds…";
+  $("verdict").innerHTML = "";
+  try {
+    const m = await ParcelIQModel.generateModel(readPlot(), { detail });
+    window.__model = m;
+    ParcelIQModel.mountViewer($("viewer"), m, { minHeight: "560px" });
+    $("dl").disabled = false;
+    $("meta").textContent = `${m.detail} · ${m.ifc_size_kb} KB · ` +
+      `${m.mesh.shapes.toLocaleString()} shapes · ${m.cached ? "cached" : m.seconds + "s"}`;
+    if (m.verification) {
+      $("verdict").innerHTML = m.verification.passed
+        ? '<span class="pill ok">compliance checks passed</span>'
+        : '<span class="pill bad">compliance check failed</span>';
+    }
+    $("status").textContent = "";
+  } catch (err) {
+    $("status").textContent = "Could not generate: " + (ParcelIQModel.lastError() || err.message);
+  } finally {
+    $("shell").disabled = $("full").disabled = false;
+  }
+}
+
+fields.forEach(id => $(id).addEventListener("input", refresh));
+$("shell").addEventListener("click", () => generate("shell"));
+$("full").addEventListener("click", () => generate("full"));
+$("dl").addEventListener("click", () => window.__model && ParcelIQModel.downloadIFC(window.__model));
+
+checkService().then(ok => { if (ok) refresh(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building model viewer</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:14px Inter,system-ui,sans-serif;background:#e9edf0;color:#141d26;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;
+    border-bottom:1px solid #dde3e8;flex-wrap:wrap}
+  header b{font-size:15px;letter-spacing:-.01em}
+  header .sp{flex:1}
+  select,button{font:inherit;background:#f7f9fb;border:1px solid #dde3e8;border-radius:8px;
+    padding:6px 10px;color:#141d26}
+  button{cursor:pointer;font-weight:600}
+  button.on{background:#141d26;color:#fff;border-color:#141d26}
+  #stage{flex:1;position:relative;min-height:0}
+  canvas{display:block}
+  .panel{position:absolute;background:#fffffff2;border:1px solid #dde3e8;border-radius:10px;
+    padding:10px 12px;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+  #stats{left:12px;bottom:12px}
+  #layers{right:12px;top:12px;max-height:calc(100% - 24px);overflow:auto}
+  #layers h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5a6775}
+  #layers label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:1px 0}
+  #layers input{margin:0}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+  #msg{position:absolute;inset:0;display:grid;place-items:center;color:#5a6775;font-size:13px;
+    text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <b>Building model</b>
+  <select id="pick">
+    <option value="../out/P13d.obj">P13 Mahalunge — G+6, TP scheme plot</option>
+    <option value="../out/P21d.obj">P21 Balewadi — G+8 high-rise, refuge floor</option>
+    <option value="../out/P1d.obj">P1 Baner — G+6 on a larger plot</option>
+    <option value="../out/P7d.obj">P7 Hinjawadi — two wings</option>
+  </select>
+  <button id="reset">Reset view</button>
+  <button id="struct">Structure only</button>
+  <button id="cut">Cut away top floors</button>
+  <div class="sp"></div>
+  <span style="font-size:11.5px;color:#5a6775">drag to orbit · scroll to zoom</span>
+</header>
+<div id="stage">
+  <div id="msg">Loading…</div>
+  <div class="panel" id="layers" style="display:none"><h4>Layers</h4></div>
+  <div class="panel" id="stats" style="display:none"></div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const stage = document.getElementById("stage");
+const msg = document.getElementById("msg");
+const layersBox = document.getElementById("layers");
+const statsBox = document.getElementById("stats");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf0);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 8000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d9aa5, 2.0));
+const sun = new THREE.DirectionalLight(0xfff6e8, 1.7);
+sun.position.set(80, 130, 60);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdce8ff, 0.5);
+fill.position.set(-70, 40, -50);
+scene.add(fill);
+
+const L = (color, opts = {}) => new THREE.MeshLambertMaterial({ color, ...opts });
+const MATS = {
+  IfcSlab:    { c: 0xcfd6db, label: "Slabs",        m: L(0xcfd6db) },
+  IfcWall:    { c: 0xeae4d9, label: "Walls",        m: L(0xeae4d9) },
+  IfcColumn:  { c: 0x8b949c, label: "Columns",      m: L(0x8b949c) },
+  IfcBeam:    { c: 0xa2abb2, label: "Beams",        m: L(0xa2abb2) },
+  IfcWindow:  { c: 0x5fa8d3, label: "Windows",      m: L(0x5fa8d3, { transparent: true, opacity: 0.55 }) },
+  IfcDoor:    { c: 0x9a6b43, label: "Doors",        m: L(0x9a6b43) },
+  IfcStairFlight: { c: 0xb9a07a, label: "Stairs",   m: L(0xb9a07a) },
+  IfcRailing: { c: 0xdcd3c6, label: "Balcony parapets", m: L(0xdcd3c6) },
+  IfcTransportElement: { c: 0xd98324, label: "Lifts", m: L(0xd98324) },
+  IfcBuildingElementProxy: { c: 0xbcc4ca, label: "Terrace structures", m: L(0xbcc4ca) },
+  IfcAnnotation: { c: 0xc4584f, label: "Marginal distances",
+                   m: L(0xc4584f, { transparent: true, opacity: 0.38 }) },
+  IfcGeographicElement: { c: 0x4f9d69, label: "Buildable area",
+                   m: L(0x4f9d69, { transparent: true, opacity: 0.32 }) },
+};
+const FALLBACK = { c: 0xb6c0c8, label: "Other", m: L(0xb6c0c8) };
+const STRUCT = new Set(["IfcColumn", "IfcBeam", "IfcSlab"]);
+
+let current = null, grid = null, meshes = [], bbox = null;
+let structOnly = false, cutTop = false;
+
+function frame(obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const mid = box.getCenter(new THREE.Vector3());
+  const span = Math.max(size.x, size.y, size.z);
+  controls.target.copy(mid);
+  camera.position.set(mid.x + span * 0.95, mid.y + span * 0.62, mid.z + span * 1.15);
+  camera.near = span / 800; camera.far = span * 60;
+  camera.updateProjectionMatrix();
+  controls.update();
+  return { size, span, box };
+}
+
+function applyVisibility() {
+  const cutY = bbox ? bbox.min.y + (bbox.max.y - bbox.min.y) * 0.55 : 0;
+  for (const mh of meshes) {
+    const checked = mh.userData.toggle ? mh.userData.toggle.checked : true;
+    let vis = checked;
+    if (structOnly && !STRUCT.has(mh.name)) vis = false;
+    mh.visible = vis;
+    if (vis && cutTop) {
+      mh.material = mh.userData.mat.clone();
+      mh.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), cutY)];
+    } else if (vis) {
+      mh.material = mh.userData.mat;
+    }
+  }
+  renderer.localClippingEnabled = cutTop;
+}
+
+async function load(url) {
+  msg.textContent = "Loading…"; msg.style.display = "grid";
+  layersBox.style.display = "none"; statsBox.style.display = "none";
+  if (current) { scene.remove(current); current = null; }
+  if (grid) { scene.remove(grid); grid = null; }
+  meshes = [];
+
+  let txt;
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    txt = await r.text();
+  } catch (err) {
+    msg.innerHTML = "Could not load <code>" + url + "</code><br>" + err.message +
+      "<br><br>Serve this folder over http (see README) — a browser blocks fetch from file://";
+    return;
+  }
+
+  const obj = new OBJLoader().parse(txt);
+  let tris = 0;
+  const seen = [];
+  obj.traverse(c => {
+    if (!c.isMesh) return;
+    const spec = MATS[c.name] || FALLBACK;
+    c.userData.mat = spec.m;
+    c.material = spec.m;
+    c.geometry.computeVertexNormals();
+    const pos = c.geometry.getAttribute("position");
+    if (pos) tris += pos.count / 3;
+    meshes.push(c);
+    seen.push({ mesh: c, spec });
+  });
+  scene.add(obj); current = obj;
+
+  const { size, span, box } = frame(obj);
+  bbox = box;
+  grid = new THREE.GridHelper(Math.ceil(span * 2.4 / 10) * 10, Math.ceil(span * 2.4 / 10),
+                              0xc2cacf, 0xd8dee2);
+  grid.position.y = box.min.y - 0.02;
+  scene.add(grid);
+
+  layersBox.innerHTML = "<h4>Layers</h4>";
+  for (const { mesh, spec } of seen) {
+    const id = "ly_" + mesh.name;
+    const lab = document.createElement("label");
+    lab.innerHTML = '<input type="checkbox" id="' + id + '" checked>' +
+      '<i class="sw" style="background:#' + spec.c.toString(16).padStart(6, "0") + '"></i>' +
+      spec.label;
+    layersBox.appendChild(lab);
+    const cb = lab.querySelector("input");
+    if (mesh.name === "IfcAnnotation") cb.checked = true;
+    mesh.userData.toggle = cb;
+    cb.addEventListener("change", applyVisibility);
+  }
+  layersBox.style.display = "block";
+  applyVisibility();
+
+  msg.style.display = "none";
+  statsBox.style.display = "block";
+  statsBox.innerHTML =
+    "<b>" + size.x.toFixed(1) + " × " + size.z.toFixed(1) + " m</b> site<br>" +
+    "<b>" + size.y.toFixed(1) + " m</b> overall height<br>" +
+    meshes.length + " element groups · " + tris.toLocaleString() + " triangles";
+  window.__loaded = { groups: meshes.map(m => m.name), tris, size: [size.x, size.y, size.z] };
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+resize();
+(function tick() { requestAnimationFrame(tick); controls.update(); renderer.render(scene, camera); })();
+
+document.getElementById("pick").addEventListener("change", e => load(e.target.value));
+document.getElementById("reset").addEventListener("click", () => { if (current) frame(current); });
+document.getElementById("struct").addEventListener("click", e => {
+  structOnly = !structOnly; e.target.classList.toggle("on", structOnly); applyVisibility();
+});
+document.getElementById("cut").addEventListener("click", e => {
+  cutTop = !cutTop; e.target.classList.toggle("on", cutTop); applyVisibility();
+});
+// ?obj=<url> lets the portal point the viewer at a generated model, and
+// ?title=<text> labels it. Without them the demo dropdown is used.
+const qs = new URLSearchParams(location.search);
+const objParam = qs.get("obj");
+if (objParam) {
+  const sel = document.getElementById("pick");
+  sel.innerHTML = '<option value="' + objParam.replace(/"/g, "&quot;") + '">' +
+    (qs.get("title") || "Generated model") + "</option>";
+  document.querySelector("header b").textContent = qs.get("title") || "Building model";
+}
+load(document.getElementById("pick").value);
+
+// let the embedding page swap models without reloading the iframe
+addEventListener("message", ev => {
+  const d = ev.data;
+  if (!d || d.type !== "parceliq:load" || !d.obj) return;
+  const sel = document.getElementById("pick");
+  sel.innerHTML = '<option value="' + String(d.obj).replace(/"/g, "&quot;") + '">' +
+    (d.title || "Generated model") + "</option>";
+  load(d.obj);
+});
+</script>
+</body>
+</html>

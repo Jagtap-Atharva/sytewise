@@ -1,0 +1,17 @@
+{
+  "plot_id": "P7",
+  "name": "Hinjawadi — S.No. 28/1A",
+  "locality": "Hinjawadi, PMRDA",
+  "authority": "PMRDA",
+  "zone": "R2",
+  "area_sqm": 6500,
+  "base_fsi": 1.1,
+  "tp_scheme": null,
+  "tp_deduction_pct": 0,
+  "tdr": 0.4,
+  "building_type": "high",
+  "road_width_m": 24,
+  "stilt_parking": true,
+  "lat": 18.5913,
+  "lng": 73.7389
+}

@@ -1,0 +1,48 @@
+{
+  "type": "FeatureCollection",
+  "name": "Pune_Mula_Mutha_Flood_Line",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mula-Mutha Blue Line (25-year flood)",
+        "authority": "Maharashtra Irrigation Dept (Khadakwasla Division)",
+        "buffer_m": 30,
+        "restriction": "Prohibitive zone - No new permanent residential construction"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.78,
+            18.56
+          ],
+          [
+            73.805,
+            18.555
+          ],
+          [
+            73.83,
+            18.535
+          ],
+          [
+            73.85,
+            18.528
+          ],
+          [
+            73.88,
+            18.532
+          ],
+          [
+            73.91,
+            18.545
+          ],
+          [
+            73.945,
+            18.548
+          ]
+        ]
+      }
+    }
+  ]
+}

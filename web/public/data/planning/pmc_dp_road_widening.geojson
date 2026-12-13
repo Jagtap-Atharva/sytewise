@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "name": "PMC_DP_Road_Widening",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "road_name": "Baner Main Arterial Road",
+        "sanctioned_width_m": 36.0,
+        "current_width_m": 24.0,
+        "acquisition_section": "MRTP Section 210",
+        "authority": "PMC Land Acquisition Dept"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.77,
+            18.555
+          ],
+          [
+            73.785,
+            18.56
+          ],
+          [
+            73.802,
+            18.558
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "road_name": "Sinhagad Road Corridor",
+        "sanctioned_width_m": 30.0,
+        "current_width_m": 18.0,
+        "acquisition_section": "MRTP Section 210",
+        "authority": "PMC Land Acquisition Dept"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.81,
+            18.465
+          ],
+          [
+            73.82,
+            18.475
+          ],
+          [
+            73.835,
+            18.49
+          ]
+        ]
+      }
+    }
+  ]
+}
