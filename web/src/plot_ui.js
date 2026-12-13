@@ -194,6 +194,8 @@ export function renderPlotIntelligenceDrawer(dossier, {
               <div>
                 <b>UDCPR 2020 Does Not Apply:</b> ${tp.cantonmentAndDefence.triggerRule} ${tp.cantonmentAndDefence.scheduleRiskNote}
                 <a href="${tp.cantonmentAndDefence.portalUrl || tp.officialPortals?.puneCantt || 'https://pune.cantt.gov.in/'}" target="_blank" rel="noopener" style="margin-left:6px;color:var(--accent);font-weight:700;">↗ Cantonment Board</a>
+                <a href="${tp.officialPortals?.eChhawani || 'https://echhawani.gov.in/'}" target="_blank" rel="noopener" style="margin-left:6px;color:var(--accent);font-weight:700;">↗ eChhawani</a>
+                <a href="${tp.officialPortals?.dgde || 'https://www.dgde.gov.in/'}" target="_blank" rel="noopener" style="margin-left:6px;color:var(--accent);font-weight:700;">↗ DGDE</a>
               </div>
             </div>
           ` : ''}
@@ -669,7 +671,7 @@ export function renderPlotIntelligenceDrawer(dossier, {
                 <tr><td>Safe Bearing Capacity</td><td><b>${geo.sbc}</b></td></tr>
                 <tr><td>Foundation Recommendation</td><td>${geo.foundationRecommendation}</td></tr>
                 <tr><td>Water Table &amp; CGWB Swing</td><td><b>${geo.waterTableDepth}</b>${geo.groundwaterBaseline ? ` <small style="color:var(--muted);">(${geo.groundwaterBaseline.stationName})</small>` : ''}</td></tr>
-                <tr><td>Site DEM Elevation &amp; Cut/Fill</td><td>${geo.slopeGradient}</td></tr>
+                <tr><td>Site DEM Elevation &amp; Cut/Fill</td><td>${geo.slopeGradient} <a href="${tp.officialPortals?.naksheSoI || 'https://onlinemaps.surveyofindia.gov.in/'}" target="_blank" rel="noopener" style="margin-left:4px;color:var(--accent);font-weight:600;text-decoration:none;">↗ SoI Nakshe</a></td></tr>
                 ${geo.rwhMetrics ? `
                   <tr><td>Design Rainfall &amp; Storm Runoff</td><td><b>${geo.rwhMetrics.annualRainfallMm} mm/yr</b> (Peak ${geo.rwhMetrics.maxDailyRainMm} mm/d · <b>${geo.rwhMetrics.stormRunoffLps} L/s</b> storm drain)</td></tr>
                   <tr><td>UDCPR Rainwater Harvesting Sizing</td><td><b>${geo.rwhMetrics.rwhTankCapacityLiters.toLocaleString()} L (${geo.rwhMetrics.rwhTankCapacityM3} m³)</b> RWH Tank/Recharge <small style="color:var(--muted);">(${geo.rwhMetrics.status})</small></td></tr>
@@ -979,6 +981,7 @@ export function renderPlotIntelligenceDrawer(dossier, {
                   <a href="${mkt.officialPortals?.pcmcEsanchar || 'https://esanchar.pcmcindia.gov.in/'}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">↗ PCMC e-Sanchar</a>
                   <a href="${mkt.officialPortals?.mahaBpms || 'https://mahavastu.maharashtra.gov.in/'}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">↗ Maha BPMS</a>
                   <a href="${mkt.officialPortals?.pariveshEc || 'https://cpc.parivesh.nic.in/'}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">↗ PARIVESH EC</a>
+                  <a href="${mkt.officialPortals?.ecProposalSearch || 'https://parivesh.nic.in/'}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">↗ EC Proposal Search</a>
                   <a href="${mkt.officialPortals?.mpcbConsent || 'https://mpcb.gov.in/consentmgt/water-and-air-act'}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">↗ MPCB Consent</a>
                 </div>
               </div>
@@ -1264,7 +1267,7 @@ export function renderPlotIntelligenceDrawer(dossier, {
                   <div style="margin-top:6px;font-size:10px;color:var(--muted);">
                   <b>Revenue Formula:</b> ${cst.formulas.revenue} = <b>₹${(cst.projectedRevenue / 1e7).toFixed(2)} Cr</b> ·
                   <b>ROI Formula:</b> ${cst.formulas.roi} = <b>${cst.roiPercent}%</b> ·
-                  <span>${cst.asrFreshnessLabel || 'IGR ASR FY 2026–27'} · ${cst.wpiEscalationNote || ''}</span>
+                  <span>${cst.asrFreshnessLabel || 'IGR ASR FY 2026–27'} · ${cst.wpiEscalation ? `OEA WPI/CMWPI Index: <b>${cst.wpiEscalation.bundledIndex}</b> (+${cst.wpiEscalation.yoyEscalationPct}% YoY, ${cst.wpiEscalation.asOfDate}) <a href="${cst.wpiEscalation.portalUrl}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">↗ OEA WPI</a>` : (cst.wpiEscalationNote || '')}</span>
                 </div>
               </div>
 

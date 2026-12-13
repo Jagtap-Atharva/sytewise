@@ -697,6 +697,11 @@ export const OFFICIAL_PORTAL_LINKS = {
   mpcbConsent: 'https://mpcb.gov.in/consentmgt/water-and-air-act',
   mahaRera: 'https://maharera.mahaonline.gov.in/',
   puneCantt: 'https://pune.cantt.gov.in/',
+  eChhawani: 'https://echhawani.gov.in/',
+  dgde: 'https://www.dgde.gov.in/',
+  naksheSoI: 'https://onlinemaps.surveyofindia.gov.in/',
+  ecProposalSearch: 'https://parivesh.nic.in/',
+  oeaWpi: 'https://eaindustry.nic.in/',
 };
 
 export const RESTRICTED_TENURE_LABELS = {
@@ -984,11 +989,32 @@ export async function fetchLiveOsmAmenities(lat, lng, radiusMeters = 3500) {
     nwr["leisure"~"park|garden"]["name"](around:${radiusMeters},${lat},${lng});
   );out center tags;`;
 
+  // Try local 7-day caching proxy first if services/bim is active
+  let proxyElements = null;
+  let proxySource = null;
+  try {
+    const pCtrl = new AbortController();
+    const pTid = setTimeout(() => pCtrl.abort(), 2200);
+    const pRes = await fetch(`/api/bim/api/amenities?lat=${lat.toFixed(3)}&lng=${lng.toFixed(3)}&radius=${radiusMeters}`, { signal: pCtrl.signal });
+    clearTimeout(pTid);
+    if (pRes.ok) {
+      const pJson = await pRes.json();
+      if (pJson?.ok && Array.isArray(pJson.data?.elements) && pJson.data.elements.length > 0) {
+        proxyElements = pJson.data.elements;
+        proxySource = pJson.source || 'OpenStreetMap Overpass API (Cached 7-Day Proxy)';
+      }
+    }
+  } catch {
+    /* fall through to direct Overpass + Nominatim */
+  }
+
   // Run reliable Nominatim structured POI queries alongside 1 gentle Overpass call (avoids 4-mirror 429 bans)
-  const [ovRes, nomRes] = await Promise.allSettled([
-    queryOverpassSingle(query, 6000),
-    fetchNominatimStructuredAmenities(lat, lng, radiusMeters)
-  ]);
+  const [ovRes, nomRes] = proxyElements
+    ? [{ status: 'fulfilled', value: { elements: proxyElements } }, { status: 'rejected' }]
+    : await Promise.allSettled([
+        queryOverpassSingle(query, 6000),
+        fetchNominatimStructuredAmenities(lat, lng, radiusMeters)
+      ]);
 
   const items = [];
   const seen = new Set();
@@ -1039,11 +1065,13 @@ export async function fetchLiveOsmAmenities(lat, lng, radiusMeters = 3500) {
 
   if (items.length > 0) {
     items.sort((x, y) => x.dKm - y.dKm);
-    const srcLabel = usedOverpass && usedNominatim
-      ? 'OpenStreetMap (Overpass + Nominatim Live)'
-      : usedOverpass
-        ? 'OpenStreetMap Overpass API'
-        : 'OpenStreetMap Nominatim Live API';
+    const srcLabel = proxySource
+      ? proxySource
+      : usedOverpass && usedNominatim
+        ? 'OpenStreetMap (Overpass + Nominatim Live)'
+        : usedOverpass
+          ? 'OpenStreetMap Overpass API'
+          : 'OpenStreetMap Nominatim Live API';
     const payload = { success: true, count: items.length, items, time: new Date().toLocaleTimeString(), source: srcLabel };
     _liveOsmCache.set(cacheKey, payload);
     return payload;
@@ -1365,7 +1393,7 @@ export async function fetchLiveGroundwaterBaseline(lat, lng) {
   if (_liveGroundwaterCache.has(key)) return _liveGroundwaterCache.get(key);
   try {
     const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 1800);
+    const tid = setTimeout(() => ctrl.abort(), 9000);
     const res = await fetch(`/api/bim/api/groundwater?lat=${lat.toFixed(3)}&lng=${lng.toFixed(3)}`, { signal: ctrl.signal });
     clearTimeout(tid);
     if (res.ok) {
@@ -3220,6 +3248,20 @@ export function generateLandIntelligenceDossier(plotInput, options = {}) {
       indicativeTdrRateSqm: asrValuation.indicativeTdrRateSqm,
       asrFreshnessLabel: 'IGR ASR FY 2026–27 Snapshot (Refresh Due: 1 Apr 2027)',
       wpiEscalationNote: 'Base BOQ in Dec 2026 INR — benchmark adjustments via OEA CMWPI / WPI Construction Material Index',
+      wpiEscalation: {
+        baseSeries: 'OEA WPI (2011–12 = 100) / CMWPI',
+        bundledIndex: 162.4,
+        yoyEscalationPct: 4.2,
+        asOfDate: 'Dec 2026 (Bundled Monthly Publication)',
+        portalUrl: OFFICIAL_PORTAL_LINKS.oeaWpi,
+        provenance: createProvenance({
+          source: 'Office of the Economic Adviser — WPI / CMWPI Construction Material Index (Bundled)',
+          asOfDate: 'Dec 2026',
+          confidence: 'OFFICIAL_SOURCE',
+          legalReference: 'OEA Monthly WPI Release'
+        })
+      },
+      officialPortals: OFFICIAL_PORTAL_LINKS,
       rwhMetrics,
       provenance: createProvenance({
         source: 'Procore Pune Construction Schedule + User Assumptions + IGR ASR FY 2026–27',

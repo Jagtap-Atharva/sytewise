@@ -23,6 +23,7 @@ scheme twice is free.
 
 import hashlib
 import json
+import subprocess
 import os
 import time
 import urllib.parse
@@ -266,8 +267,17 @@ def _http_get_json(url: str, timeout: float = 5.0, post_data: bytes | None = Non
         data=post_data,
         headers={"User-Agent": "Sytewise/1.0 (+local-cache-proxy)", "Accept": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.URLError:
+        # Fallback to system curl (uses macOS Keychain/SecureTransport CA store for *.gov.in hosts)
+        cmd = ["curl", "-sS", "-m", str(max(1, int(timeout))), "-H", "Accept: application/json"]
+        if post_data is not None:
+            cmd.extend(["-X", "POST", "--data-raw", post_data.decode("utf-8", errors="ignore")])
+        cmd.append(url)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        return json.loads(res.stdout)
 
 
 @app.get("/api/terrain")
@@ -359,21 +369,49 @@ def proxy_groundwater(lat: float, lng: float, district: str = "Pune"):
             "enddate": str(end_d),
             "download": "false",
             "page": 0,
-            "size": 25,
+            "size": 250,
         })
-        wris = _http_get_json(f"https://indiawris.gov.in/Dataset/Ground%20Water%20Level?{params}", timeout=5.0, post_data=b"")
+        wris = _http_get_json(f"https://indiawris.gov.in/Dataset/Ground%20Water%20Level?{params}", timeout=12.0, post_data=b"")
         rows = wris.get("data") if isinstance(wris, dict) else None
         if isinstance(rows, list) and rows:
-            levels = [abs(float(r["dataValue"])) for r in rows if isinstance(r.get("dataValue"), (int, float))]
-            if levels:
+            # Group readings by stationCode and pick the nearest station to (lat, lng)
+            by_station: dict[str, list[dict[str, Any]]] = {}
+            for r in rows:
+                val = r.get("dataValue")
+                if not isinstance(val, (int, float)):
+                    continue
+                sc = str(r.get("stationCode") or r.get("stationName") or "CGWB")
+                by_station.setdefault(sc, []).append(r)
+
+            if by_station:
+                def _dist_sq(st_rows: list[dict[str, Any]]) -> float:
+                    r0 = st_rows[0]
+                    slat = r0.get("latitude")
+                    slng = r0.get("longitude")
+                    if isinstance(slat, (int, float)) and isinstance(slng, (int, float)):
+                        return (float(slat) - lat) ** 2 + (float(slng) - lng) ** 2
+                    return 9999.0
+
+                best_rows = min(by_station.values(), key=_dist_sq)
+                r0 = best_rows[0]
+                levels = [abs(float(r["dataValue"])) for r in best_rows]
                 pre_m = round(max(levels), 1)
                 post_m = round(min(levels), 1)
+                slat = float(r0.get("latitude") or lat)
+                slng = float(r0.get("longitude") or lng)
+                dist_km = round((((slat - lat) * 111.0) ** 2 + ((slng - lng) * 105.0) ** 2) ** 0.5, 1)
+                latest_dt = max((str(r.get("dataTime") or "") for r in best_rows), default="")[:10]
                 now_iso = datetime.now(timezone.utc).isoformat()
                 data = {
                     "preMonsoonDepthM": pre_m,
                     "postMonsoonDepthM": post_m,
                     "seasonalSwingM": round(pre_m - post_m, 1),
-                    "stationName": f"{rows[0].get('stationName') or district} CGWB Well (India-WRIS)",
+                    "stationCode": r0.get("stationCode"),
+                    "stationName": f"{r0.get('stationName') or district} CGWB Well ({dist_km} km, India-WRIS)",
+                    "distanceKm": dist_km,
+                    "wellDepthM": r0.get("wellDepth"),
+                    "wellAquiferType": r0.get("wellAquiferType"),
+                    "latestDate": latest_dt,
                 }
                 out = {"source": "India-WRIS CGWB Ground Water Level API (Cached Proxy)", "fetchedAt": now_iso, "data": data}
                 _ext_cache_put("groundwater", key, out)
